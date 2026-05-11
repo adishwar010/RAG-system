@@ -7,10 +7,10 @@ chromaPath = "./chromaDB"
 client = chromadb.PersistentClient(path=chromaPath)
 
 collection = client.get_or_create_collection(
-    name='documents'
+    name='documents',
 )
 
-def storeEmbeddings(chunks, embeddings):
+def storeEmbeddings(chunks, embeddings, metadatas):
     ids = []
     for index in range(len(chunks)):
         ids.append(str(index))
@@ -18,7 +18,8 @@ def storeEmbeddings(chunks, embeddings):
     collection.add(
         ids = ids,
         embeddings = embeddings.tolist(),
-        documents = chunks
+        documents = chunks,
+        metadatas=metadatas
     )
 
 def searchDocuments(queryEmbedding, topK = 3):
@@ -26,4 +27,6 @@ def searchDocuments(queryEmbedding, topK = 3):
         query_embeddings=queryEmbedding.tolist(),
         n_results= topK
     )
+    # print(results['documents'])
+    # print("metadata",results['metadatas'])
     return results
