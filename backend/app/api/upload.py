@@ -3,6 +3,7 @@ from app.ingestion.pdf_parser import extractTextFromPDF
 from app.ingestion.chunker import chunker
 from app.services.embedding_service import generateEmbeddings
 from app.vectorstore.chroma_client import storeEmbeddings
+from app.ingestion.text_cleaner import cleanText
 
 router = APIRouter()
 
@@ -10,7 +11,8 @@ router = APIRouter()
 async def upload_pdf( file: UploadFile = File(...)):
     contents = await file.read()
     extractedText = extractTextFromPDF(contents)
-    chunkedData = chunker(extractedText)
+    cleanedText = cleanText(extractedText)
+    chunkedData = chunker(cleanedText)
     embeddings = generateEmbeddings(chunkedData)
     storeEmbeddings(chunkedData,embeddings)
 
